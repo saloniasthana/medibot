@@ -5,13 +5,14 @@ from dotenv import load_dotenv
 load_dotenv()
 
 try:
-    for _key in ("HF_TOKEN", "DATABASE_URL"):
+    for _key in ("GROQ_API_KEY", "DATABASE_URL"):
         if _key not in os.environ and _key in st.secrets:
             os.environ[_key] = st.secrets[_key]
 except Exception:
     pass
 
-from langchain_huggingface import HuggingFaceEndpoint, HuggingFaceEmbeddings, ChatHuggingFace
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_groq import ChatGroq
 from langchain_core.prompts import PromptTemplate
 from langchain_classic.chains import RetrievalQA
 from langchain_community.vectorstores import FAISS
@@ -19,7 +20,7 @@ from langchain_community.vectorstores import FAISS
 import database
 
 DB_FAISS_PATH = "vectorstore/db_faiss"
-HUGGINGFACE_REPO_ID = "Qwen/Qwen2.5-7B-Instruct"
+GROQ_MODEL = "llama-3.1-8b-instant"
 
 CUSTOM_PROMPT_TEMPLATE = """
 Use the pieces of information provided in the context to answer user's question.
@@ -50,15 +51,13 @@ def set_custom_prompt(custom_prompt_template):
     return PromptTemplate(template=custom_prompt_template, input_variables=["context", "question"])
 
 
-def load_llm(huggingface_repo_id, hf_token):
-    llm = HuggingFaceEndpoint(
-        repo_id=huggingface_repo_id,
-        task="conversational",
+def load_llm(model_name, groq_api_key):
+    return ChatGroq(
+        model=model_name,
         temperature=0.5,
-        huggingfacehub_api_token=hf_token,
-        max_new_tokens=512,
+        max_tokens=512,
+        api_key=groq_api_key,
     )
-    return ChatHuggingFace(llm=llm)
 
 
 def render_sources(source_documents):
@@ -219,9 +218,9 @@ def render_chat_area():
                 st.sidebar.warning(f"Couldn't save message to history: {e}")
 
         try:
-            hf_token = os.environ.get("HF_TOKEN")
-            if not hf_token:
-                st.error("HF_TOKEN not found. Please set it in your .env file.")
+            groq_api_key = os.environ.get("GROQ_API_KEY")
+            if not groq_api_key:
+                st.error("GROQ_API_KEY not found. Please set it in your .env file.")
                 return
 
             with st.chat_message("assistant"):
@@ -229,7 +228,7 @@ def render_chat_area():
                     vectorstore = get_vectorstore()
 
                     qa_chain = RetrievalQA.from_chain_type(
-                        llm=load_llm(HUGGINGFACE_REPO_ID, hf_token),
+                        llm=load_llm(GROQ_MODEL, groq_api_key),
                         chain_type="stuff",
                         retriever=vectorstore.as_retriever(search_kwargs={"k": 3}),
                         return_source_documents=True,

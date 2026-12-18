@@ -53,34 +53,14 @@ User question → embed → similarity search → top-k chunks → LLM → answe
 └── requirements.txt
 ```
 
-## Setup
 
-**1. Clone and install dependencies**
-
-```bash
-git clone https://github.com/saloniasthana/medibot.git
-cd medibot
-python -m venv venv
-venv\Scripts\activate        # Windows
-pip install -r requirements.txt
-```
-
-**2. Configure environment variables**
-
-Copy `.env.example` to `.env` and fill in your own values:
-
-```
-HF_TOKEN="your_huggingface_access_token"
-DATABASE_URL="postgresql://user:password@host:5432/dbname"
-```
-
-- `HF_TOKEN` — a [Hugging Face access token](https://huggingface.co/settings/tokens) with "Make calls to Inference Providers" permission enabled
-- `DATABASE_URL` — a PostgreSQL connection string (e.g. from [Supabase](https://supabase.com))
-
-**3. Build the vector index** (only needed once, or after adding new PDFs to `data/`)
+**2. Build the vector index** (only needed once, or after adding new PDFs to `data/`)
 
 ```bash
 python create_memory_for_llm.py
+```
+```bash
+venv\Scripts\python -m streamlit run medibot.py
 ```
 
 **4. Run the app**
@@ -95,7 +75,7 @@ Drop any additional text-based PDF into `data/`, then re-run `create_memory_for_
 
 ## Deployment -
 
-Deployed on [Streamlit Community Cloud](https://share.streamlit.io) — set `HF_TOKEN` and `DATABASE_URL` under the app's **Secrets** in the same TOML format as `.env`.
+Deployed on [Streamlit Community Cloud](https://share.streamlit.io) — set `GROQ_API_KEY` and `DATABASE_URL` under the app's **Secrets** in the same TOML format as `.env`.
 
 ## Disclaimer -
 
