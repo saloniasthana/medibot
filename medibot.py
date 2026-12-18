@@ -20,7 +20,7 @@ from langchain_community.vectorstores import FAISS
 import database
 
 DB_FAISS_PATH = "vectorstore/db_faiss"
-GROQ_MODEL = "llama-3.1-8b-instant"
+GROQ_MODEL = "openai/gpt-oss-20b"
 
 CUSTOM_PROMPT_TEMPLATE = """
 Use the pieces of information provided in the context to answer user's question.
