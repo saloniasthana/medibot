@@ -37,9 +37,9 @@ User question → embed → similarity search → top-k chunks → LLM → answe
 | Orchestration | [LangChain](https://www.langchain.com) |
 | Embeddings | `sentence-transformers/all-MiniLM-L6-v2` (runs locally) |
 | Vector store | [FAISS](https://github.com/facebookresearch/faiss) |
-| LLM | `Qwen2.5-7B-Instruct` via Hugging Face Inference API |
+| LLM | `openai/gpt-oss-20b` via [Groq](https://groq.com) API (`langchain-groq`) |
 | PDF parsing | [pypdf](https://pypdf.readthedocs.io) |
-| Auth & chat history | PostgreSQL ([Supabase](https://supabase.com)) + `bcrypt` |
+| Auth & chat history | PostgreSQL ([Neon](https://neon.tech)) + `bcrypt` |
 
 ## Project structure
 
@@ -53,14 +53,34 @@ User question → embed → similarity search → top-k chunks → LLM → answe
 └── requirements.txt
 ```
 
+## Setup
 
-**2. Build the vector index** (only needed once, or after adding new PDFs to `data/`)
+**1. Clone and install dependencies**
+
+```bash
+git clone https://github.com/saloniasthana/medibot.git
+cd medibot
+python -m venv venv
+venv\Scripts\activate        # Windows
+pip install -r requirements.txt
+```
+
+**2. Configure environment variables**
+
+Create a `.env` file in the project root:
+
+```
+GROQ_API_KEY="your_groq_api_key"
+DATABASE_URL="postgresql://user:password@host/dbname?sslmode=require"
+```
+
+- `GROQ_API_KEY` — a free API key from the [Groq console](https://console.groq.com/keys)
+- `DATABASE_URL` — a PostgreSQL connection string (e.g. from [Neon](https://neon.tech)); the tables are created automatically on first run
+
+**3. Build the vector index** (only needed once, or after adding new PDFs to `data/`)
 
 ```bash
 python create_memory_for_llm.py
-```
-```bash
-venv\Scripts\python -m streamlit run medibot.py
 ```
 
 **4. Run the app**
